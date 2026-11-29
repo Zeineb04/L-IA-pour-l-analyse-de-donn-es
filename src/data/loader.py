@@ -25,12 +25,37 @@ def _unique(names: list[str]) -> list[str]:
         out.append(n if seen[n] == 1 else f"{n}_{seen[n]}")
     return out
 
+def _read_csv_robust(path: str, con: duckdb.DuckDBPyConnection):
+    """Lit un CSV : détection automatique, sinon séparateurs/encodages courants, sinon pandas."""
+    try:
+        return con.read_csv(path)
+    except Exception:
+        pass
+
+    for enc in ("utf-8", "latin-1"):
+        for delim in (";", ",", "\t", "|"):
+            try:
+                rel = con.read_csv(path, delimiter=delim, encoding=enc, null_padding=True)
+                if len(rel.columns) > 1:
+                    return rel
+            except Exception:
+                continue
+
+    import pandas as pd
+    for enc in ("utf-8-sig", "latin-1"):
+        try:
+            df = pd.read_csv(path, sep=None, engine="python", encoding=enc)
+            return con.from_df(df)
+        except Exception:
+            continue
+
+    raise ValueError("Impossible de lire ce CSV : séparateur ou encodage non reconnu")
 
 def load_dataset(path: str, con: duckdb.DuckDBPyConnection, table: str = "raw") -> str:
     """Charge un .csv/.xlsx dans DuckDB (table `table`) avec des noms de colonnes propres."""
     ext = Path(path).suffix.lower()
     if ext in (".csv", ".txt", ".tsv"):
-        rel = con.read_csv(path)  # DuckDB détecte séparateur, BOM et types
+        rel = _read_csv_robust(path, con)  # DuckDB détecte séparateur, BOM et types
     elif ext in (".xlsx", ".xls"):
         import pandas as pd
         rel = con.from_df(pd.read_excel(path))
