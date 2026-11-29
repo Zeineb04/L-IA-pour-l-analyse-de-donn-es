@@ -142,12 +142,14 @@ class Agent:
                 model=self.model,
                 messages=[
                     {"role": "system", "content":
-                        "Tu es un analyste de données. Écris en français une synthèse de 2 à 4 phrases, claire. "
-                        "Utilise uniquement les informations fournies : n'invente ni chiffres ni explications "
-                        "qui ne figurent pas dans les opérations."},
+                                                "Tu es un analyste de données. Écris en français une synthèse de 2 à 4 phrases. "
+                        "Recopie les chiffres et les noms de colonnes tels qu'ils apparaissent dans les opérations. "
+                        "Ne porte aucun jugement : n'écris jamais 'significatif', 'important', 'grande quantité' "
+                        "ou 'perte de données'. Supprimer une colonne vide ou constante n'est pas une perte "
+                        "d'information. N'invente ni chiffres ni explications absents des opérations."},
                     {"role": "user", "content": f"Demande : {request}\n\nOpérations effectuées :\n{text}"},
                 ],
-                options={"temperature": 0.2},
+                options={"temperature": 0},
             )
             return resp["message"]["content"].strip()
         except Exception as e:
