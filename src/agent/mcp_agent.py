@@ -37,12 +37,13 @@ class McpAgent(Agent):
                    "Colonnes avec valeurs manquantes : "
                    + (", ".join(with_nulls) if with_nulls else "aucune"))
         return {"summary": summary, "data": d}
-
+        
     def _do_clean(self, question: str) -> dict:
         r = call_tool("clean_data")
+        removed = r["cols_before"] - r["cols_after"]
         summary = (f"Lignes {r['rows_before']} → {r['rows_after']}, "
-                   f"colonnes {r['cols_before']} → {r['cols_after']}. "
-                   + " ; ".join(r["log"]))
+                   f"colonnes {r['cols_before']} → {r['cols_after']} "
+                   f"({removed} colonnes supprimées car vides ou constantes)")
         return {"summary": summary, "details": r["log"]}
 
     def _do_query(self, question: str) -> dict:
