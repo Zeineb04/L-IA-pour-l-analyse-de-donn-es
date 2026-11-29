@@ -32,11 +32,10 @@ def load_file(path: str) -> dict:
     cols = [c[0] for c in con.execute('DESCRIBE "raw"').fetchall()]
     return {"rows": rows, "columns": cols}
 
-
 @mcp.tool()
 def diagnose_data() -> dict:
     """Diagnostic de qualité : lignes, colonnes, valeurs manquantes, doublons."""
-    return diagnose(_state["con"], _table())
+    return diagnose(_state["con"], "raw")
 
 
 @mcp.tool()

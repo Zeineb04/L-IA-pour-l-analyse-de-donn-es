@@ -102,11 +102,11 @@ class Agent:
 
     # ----- outils -----
     def _do_diagnose(self, question: str) -> dict:
-        d = diagnose(self.con, self._table())
+        d = diagnose(self.con, "raw")
         with_nulls = [f"{c['name']} ({c['null_pct']}%)"
                       for c in d["columns"] if c["null_pct"] > 0]
         summary = (f"{d['rows']} lignes, {d['cols']} colonnes, {d['duplicates']} doublons. "
-                   f"Colonnes avec valeurs manquantes : "
+                   "Colonnes avec valeurs manquantes : "
                    + (", ".join(with_nulls) if with_nulls else "aucune"))
         return {"summary": summary, "data": d}
 
@@ -142,7 +142,7 @@ class Agent:
                 model=self.model,
                 messages=[
                     {"role": "system", "content":
-                                                "Tu es un analyste de données. Écris en français une synthèse de 2 à 4 phrases. "
+                        "Tu es un analyste de données. Écris en français une synthèse de 2 à 4 phrases. "
                         "Recopie les chiffres et les noms de colonnes tels qu'ils apparaissent dans les opérations. "
                         "Ne porte aucun jugement : n'écris jamais 'significatif', 'important', 'grande quantité' "
                         "ou 'perte de données'. Supprimer une colonne vide ou constante n'est pas une perte "
